@@ -377,6 +377,8 @@ class TestMediaPipePoseEstimator:
             pytest.skip("mediapipe installed in this environment")
 
     def test_estimate_before_load_triggers_load(self) -> None:
+        pytest.importorskip("mediapipe", reason="MediaPipe optional dependency is not installed")
+
         estimator = MediaPipePoseEstimator(PoseConfig())
 
         result = estimator.estimate(np.zeros((64, 64, 3), dtype=np.uint8))
