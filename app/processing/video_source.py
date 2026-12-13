@@ -454,7 +454,6 @@ class AsyncVideoSource(VideoSource):
     # Reader thread
     # ------------------------------------------------------------------ #
     def _reader_loop(self) -> None:
-        consecutive_failures = 0
         while not self._stop_event.is_set():
             try:
                 frame = self._source.read()
@@ -464,7 +463,6 @@ class AsyncVideoSource(VideoSource):
                 frame = None
 
             if frame is not None:
-                consecutive_failures = 0
                 self._track_fps(frame.timestamp)
                 self._deliver(frame)
                 continue
@@ -474,8 +472,6 @@ class AsyncVideoSource(VideoSource):
 
             health = self._source.health
             ended = health.state == STATE_ENDED
-            network = self._source.source_type in {"rtsp", "webcam"}
-
             if ended or not isinstance(self._source, RTSPVideoSource):
                 if self._mode_live and not ended:
                     # A webcam hiccup: brief pause and retry.

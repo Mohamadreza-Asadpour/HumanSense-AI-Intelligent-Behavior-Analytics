@@ -11,12 +11,14 @@ jobs:
     name: Lint (ruff)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.10"
           cache: pip
-      - run: pip install ruff
+      # Pin ruff to the version in requirements-dev.txt so local and CI
+      # always agree on the rule set.
+      - run: pip install ruff==0.17.7
       - run: ruff check app ml tests
       - run: ruff format --check app ml tests
 
@@ -24,23 +26,26 @@ jobs:
     name: Type check (mypy)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.10"
           cache: pip
-      - name: Install type-check deps
+      # mypy resolves imports from real installed packages, so the full
+      # runtime dependency set (fastapi, pydantic, pydantic-settings,
+      # sqlalchemy, ...) plus the dev tooling must be installed first.
+      - name: Install runtime + dev dependencies
         run: |
-          pip install mypy types-PyYAML
-          pip install --extra-index-url https://download.pytorch.org/whl/cpu numpy scipy scikit-learn
+          pip install --extra-index-url https://download.pytorch.org/whl/cpu -r requirements.txt
+          pip install -r requirements-dev.txt
       - run: mypy app ml
 
   test:
     name: Tests (pytest, CPU)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.10"
           cache: pip
@@ -64,10 +69,11 @@ jobs:
       run:
         working-directory: frontend
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
-          node-version: "20"
+          # Node 20 reached end-of-life; build on the active LTS line instead.
+          node-version: "22"
           cache: npm
           cache-dependency-path: frontend/package-lock.json
       - run: npm ci
@@ -79,5 +85,5 @@ jobs:
     needs: [test, frontend]
     if: github.event_name == 'push'
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: docker build -t humansense-ai:ci .

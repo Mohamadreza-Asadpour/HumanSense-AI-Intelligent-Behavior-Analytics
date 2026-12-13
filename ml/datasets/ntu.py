@@ -26,6 +26,7 @@ that come with NTU-120. Actions absent from the map are skipped.
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 import numpy as np
@@ -198,8 +199,8 @@ class NtuSkeletonDataset(ActivityDataset):
 
     @staticmethod
     def _action_id_from_name(stem: str) -> int | None:
-        parts = stem.split("_")
-        for part in parts:
-            if part.startswith("A") and part[1:].isdigit():
-                return int(part[1:])
-        return None
+        # Official NTU stems concatenate fields without separators
+        # (SsssCcccPpppRrrrAaaa — action id is the trailing A<digits> field).
+        # Underscore-separated variants are accepted for preprocessed copies.
+        match = re.search(r"A(\d+)$", stem)
+        return int(match.group(1)) if match else None

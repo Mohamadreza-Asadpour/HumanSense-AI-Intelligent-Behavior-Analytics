@@ -20,7 +20,10 @@ class TrainingHistory:
     val_accuracy: list[float]
 
     def best_epoch(self) -> int:
-        return int(np.argmax(self.val_accuracy))
+        """Epoch number (1-based) with the highest validation accuracy."""
+        if not self.epochs:
+            return 0
+        return int(self.epochs[int(np.argmax(self.val_accuracy))])
 
     def best_val_accuracy(self) -> float:
         return float(np.max(self.val_accuracy))

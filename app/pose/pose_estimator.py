@@ -139,7 +139,6 @@ class YoloPoseEstimator(BasePoseEstimator):
             keypoints_obj = result.keypoints
             if boxes is not None and len(boxes) > 0 and keypoints_obj is not None:
                 xyxy_all = boxes.xyxy.cpu().numpy()
-                confs = boxes.conf.cpu().numpy()
                 kpts_xy = keypoints_obj.xy.cpu().numpy()  # (N, 17, 2) pixels
                 kpts_conf = (
                     keypoints_obj.conf.cpu().numpy()
@@ -206,8 +205,8 @@ class MediaPipePoseEstimator(BasePoseEstimator):
         poses: list[PersonPose] = []
         boxes = tracked_boxes or []
         frame_height, frame_width = frame.shape[:2]
-        for bbox, track_id in boxes:
-            x1, y1, x2, y2 = [int(round(v)) for v in bbox]
+        for bbox, _track_id in boxes:
+            x1, y1, x2, y2 = [round(v) for v in bbox]
             x1 = max(0, min(x1, frame_width - 1))
             y1 = max(0, min(y1, frame_height - 1))
             x2 = max(x1 + 1, min(x2, frame_width))

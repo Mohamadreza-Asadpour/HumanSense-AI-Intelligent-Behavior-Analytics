@@ -16,6 +16,7 @@ from __future__ import annotations
 from abc import ABC, abstractmethod
 from collections.abc import Sequence
 from dataclasses import dataclass, field
+from typing import ClassVar
 
 import numpy as np
 
@@ -220,7 +221,7 @@ class ActivityTransitionDetector(BaseAnomalyDetector):
 
     name = "activity_transition"
 
-    TRANSITIONS: set[frozenset[str]] = {
+    TRANSITIONS: ClassVar[set[frozenset[str]]] = {
         frozenset({"walking", "lying"}),
         frozenset({"running", "lying"}),
         frozenset({"standing", "lying"}),

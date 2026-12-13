@@ -91,7 +91,6 @@ class ActivityLSTM:
 
     def forward(self, x: Any) -> Any:
         """x: (B, T, F) float tensor -> logits (B, num_classes)."""
-        torch = self._torch
         output, _ = self.rnn(x)
         last = output[:, -1, :]  # final timestep
         return self.head(last)

@@ -12,7 +12,7 @@ from app.behavior.anomaly_detector import (
 from app.core.config import AnomalyConfig, CrowdConfig
 from app.crowd.density_analyzer import CrowdDensityAnalyzer
 from app.crowd.zone_manager import Zone, ZoneManager, classify_density
-from app.tracking.track_manager import TrackedPerson, TrackManager, TrajectoryPoint
+from app.tracking.track_manager import TrackedPerson, TrajectoryPoint
 
 
 def build_track(history_xy: list[tuple[float, float]], frame_stride=0.1) -> TrackedPerson:
@@ -170,7 +170,6 @@ class TestCrowdAnalyzer:
         return CrowdConfig(density_levels=levels or {"low": 1, "medium": 3, "high": 5})
 
     def _tracks(self, count, center=(50, 50)):
-        manager = TrackManager.__new__(TrackManager)
         return [
             TrackedPerson(
                 track_id=i,

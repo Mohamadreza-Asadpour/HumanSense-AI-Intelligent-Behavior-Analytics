@@ -166,7 +166,7 @@ class VideoProcessor:
         stats = ProcessorStats(
             camera_id=self.camera_id,
             running=self._running,
-            state=health.state if not self._running else health.state,
+            state=health.state,
             fps=self._measured_fps,
             frames_processed=self._pipeline._frame_count,
             frames_captured=health.frames_captured,

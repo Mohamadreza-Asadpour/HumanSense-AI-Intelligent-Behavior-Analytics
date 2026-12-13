@@ -71,7 +71,6 @@ class BehaviorAnalyzer:
         movement = self.movement_analyzer.update(
             track, frame_width, frame_height, zones=zones, timestamp=timestamp
         )
-        previous = movement.previous_activity
 
         fall = None
         if self.fall_detector is not None:

@@ -111,10 +111,10 @@ class CrowdDensityAnalyzer:
             if self._threshold_events.get(f"zone:{zone.zone_id}") != "exceeded":
                 self._threshold_events[f"zone:{zone.zone_id}"] = "exceeded"
                 return f"zone:{zone.zone_id}"
-        if snapshot.total_count > self._config.density_levels["medium"]:
-            if self._threshold_events.get("overall") != "exceeded":
-                self._threshold_events["overall"] = "exceeded"
-                return "overall"
+        overall_over = snapshot.total_count > self._config.density_levels["medium"]
+        if overall_over and self._threshold_events.get("overall") != "exceeded":
+            self._threshold_events["overall"] = "exceeded"
+            return "overall"
         self._threshold_events.pop("overall", None)
         return None
 
