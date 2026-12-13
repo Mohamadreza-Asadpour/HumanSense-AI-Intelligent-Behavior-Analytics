@@ -1,0 +1,12 @@
+# Development environment: verbose logging, permissive thresholds.
+app:
+  environment: development
+
+logging:
+  level: DEBUG
+
+detection:
+  confidence: 0.30
+
+processing:
+  target_fps: 8.0

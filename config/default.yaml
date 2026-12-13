@@ -1,0 +1,121 @@
+# HumanSense AI — base configuration (merged with <environment>.yaml).
+# Every value can be overridden with environment variables using the
+# HUMANSENSE_ prefix and double-underscore nesting, e.g.:
+#   HUMANSENSE_DATABASE__URL=postgresql+psycopg2://user:pass@db:5432/humansense
+
+app:
+  name: HumanSense AI
+  environment: default
+
+server:
+  host: 0.0.0.0
+  port: 8000
+  cors_origins:
+    - http://localhost:5173
+    - http://127.0.0.1:5173
+
+database:
+  url: sqlite:///./data/humansense.db
+  echo: false
+  pool_pre_ping: true
+
+logging:
+  level: INFO
+  json_logs: false
+  log_dir: logs
+  rotating_file: true
+  max_bytes: 5242880
+  backup_count: 5
+
+detection:
+  model: yolo11n.pt            # any ultralytics detection model
+  weights_dir: ml/checkpoints
+  confidence: 0.35
+  iou_threshold: 0.45
+  device: auto                 # auto | cpu | cuda | mps
+  image_size: 640
+
+tracking:
+  tracker: bytetrack           # bytetrack | iou (fallback, no ultralytics needed)
+  track_buffer: 30
+  match_threshold: 0.80
+  max_history: 300             # trajectory points kept per track
+
+pose:
+  backend: yolo-pose           # yolo-pose (multi-person) | mediapipe (per-track crop)
+  model: yolo11n-pose.pt
+  confidence: 0.30
+  model_asset_path: ml/checkpoints/pose_landmarker_lite.task  # mediapipe backend
+
+activity:
+  classifier: lstm               # lstm (trained checkpoint) | rule-based (no checkpoint)
+  sequence_length: 32          # frames per classification window
+  sequence_stride: 4           # run classifier every N frames per track
+  smoothing_window: 5          # majority vote over last K predictions
+  unknown_threshold: 0.50      # below this confidence -> "unknown"
+  lstm_checkpoint: ml/checkpoints/activity_lstm.pt
+
+fall:
+  enabled: true
+  aspect_ratio_threshold: 1.05     # bbox width/height considered horizontal
+  lying_torso_angle_deg: 45.0      # torso vs vertical considered lying
+  hip_drop_ratio: 0.18             # rapid hip height drop (fraction of frame height)
+  vertical_speed_threshold: 0.35   # frame-heights per SECOND (fps-independent)
+  confirm_window: 8                # consecutive suspicious frames to confirm
+  cooldown_seconds: 12.0
+  min_confidence: 0.55
+
+anomaly:
+  enabled: true
+  speed_window: 30                 # frames of speed history for statistics
+  speed_z_threshold: 3.0
+  sudden_acceleration_ratio: 2.5
+  direction_change_angle_deg: 120.0
+  inactivity_seconds: 30.0
+  min_track_age_frames: 20         # anomalies need some track history
+  cooldown_seconds: 45.0
+
+crowd:
+  # Crowd level thresholds are in person counts (bbox-based approximation).
+  density_levels:
+    low: 3        # count <= low            -> low
+    medium: 8     # low < count <= medium   -> medium
+    high: 15      # medium < count <= high  -> high; above -> very_high
+  zones: []
+  # - id: entrance
+  #   name: Main entrance
+  #   polygon: [[10, 10], [300, 10], [300, 240], [10, 240]]
+  #   thresholds: {medium: 4, high: 10}
+
+processing:
+  target_fps: 10.0             # analysis rate (frames skipped in between)
+  max_frame_width: 960         # analysis resolution cap; 0 disables
+  frame_queue_size: 4          # bounded buffer between capture and analysis
+  drop_frames_on_overload: true
+  save_snapshots: true
+  snapshot_event_types: [fall_confirmed, fall_suspected]
+  snapshot_dir: snapshots
+  annotated_jpeg_quality: 70
+  live_frame_interval_ms: 400  # min interval between annotated frames to WS clients
+
+events:
+  default_cooldown_seconds: 10.0
+  cooldowns:
+    fall_confirmed: 15.0
+    fall_suspected: 15.0
+    unusual_movement: 45.0
+    sudden_motion: 45.0
+    prolonged_inactivity: 60.0
+    unexpected_activity_transition: 30.0
+    crowd_threshold_exceeded: 30.0
+    activity_changed: 8.0
+    person_entered_zone: 5.0
+    person_exited_zone: 5.0
+  in_memory_buffer: 500
+
+storage:
+  data_dir: data
+  uploads_dir: data/uploads
+  max_upload_mb: 200
+  allowed_upload_extensions: [".mp4", ".avi", ".mov", ".mkv", ".webm"]
+  snapshot_retention_hours: 72

@@ -1,0 +1,16 @@
+# Production environment: JSON logs, strict CORS, shorter snapshot retention.
+app:
+  environment: production
+
+server:
+  cors_origins: []             # set explicit origins via HUMANSENSE_SERVER__CORS_ORIGINS
+
+logging:
+  level: INFO
+  json_logs: true
+
+storage:
+  snapshot_retention_hours: 24
+
+events:
+  in_memory_buffer: 2000

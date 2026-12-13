@@ -1,0 +1,38 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# Runtime data
+logs/
+snapshots/
+data/
+*.db
+*.sqlite3
+
+# Model weights & checkpoints (download separately, see docs/MODELS.md)
+*.pt
+*.task
+*.pth
+!ml/checkpoints/.gitkeep
+
+# Node / frontend
+node_modules/
+frontend/dist/
+*.tsbuildinfo
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store

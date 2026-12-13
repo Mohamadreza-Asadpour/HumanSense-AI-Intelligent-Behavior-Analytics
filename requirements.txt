@@ -1,0 +1,36 @@
+# HumanSense AI — runtime dependencies.
+#
+# CPU-only install (recommended, works everywhere):
+#   pip install -r requirements.txt --extra-index-url https://download.pytorch.org/whl/cpu
+#
+# GPU (CUDA) install: first install a CUDA build of torch following
+# https://pytorch.org/get-started/locally/ , then run:
+#   pip install -r requirements.txt
+#
+# Versions below are the reference set the project was developed and tested
+# against (Python 3.10-3.12, Linux/Windows/macOS CPU).
+
+numpy==2.1.3
+pydantic==2.12.5
+pydantic-settings==2.13.1
+PyYAML==6.0.3
+opencv-python-headless==4.13.0.90
+scipy==1.14.1
+scikit-learn==1.5.2
+fastapi==0.128.0
+uvicorn[standard]==0.44.0
+python-multipart==0.0.20
+SQLAlchemy==2.0.36
+alembic==1.20.1
+torch==2.5.1
+torchvision==0.20.1
+ultralytics==8.4.236
+supervision==0.33.2
+# Ultralytics' BYTETrack/BoT-SORT trackers require `lap`:
+lap>=0.5.12
+
+# Optional pose-estimation backend (see pyproject [mediapipe] extra).
+# Multi-person pose uses the YOLO-pose backend above by default. MediaPipe
+# 0.10.21 requires numpy<2 — enable it in a separate constraint set:
+#   pip install "mediapipe==0.10.21" "protobuf==4.25.8" "numpy<2"
+# The app raises a clear ModelLoadError when the backend is selected but missing.

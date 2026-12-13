@@ -1,0 +1,51 @@
+training report — 2026-12-13T08:29:16.844349+00:00
+dataset: synthetic-v1 (560 samples)
+model: lstm hidden=64 layers=1
+
+accuracy: 0.9405
+inference latency: mean 0.32 ms / p95 0.34 ms
+
+class        precision    recall        f1  support
+standing         0.769     0.833     0.800       12
+walking          0.818     0.750     0.783       12
+running          1.000     1.000     1.000       12
+sitting          1.000     1.000     1.000       12
+lying            1.000     1.000     1.000       12
+bending          1.000     1.000     1.000       12
+falling          1.000     1.000     1.000       12
+
+confusion matrix (rows=true, cols=predicted; classes order as above)
+        standin walking running sitting   lying bending falling
+standin       10       2       0       0       0       0       0
+walking        3       9       0       0       0       0       0
+running        0       0      12       0       0       0       0
+sitting        0       0       0      12       0       0       0
+  lying        0       0       0       0      12       0       0
+bending        0       0       0       0       0      12       0
+falling        0       0       0       0       0       0      12
+
+{
+  "dataset": "synthetic-v1",
+  "dataset_samples": 560,
+  "train_val_test": [
+    392,
+    84,
+    84
+  ],
+  "epochs_run": 20,
+  "best_val_accuracy": 0.9285714285714286,
+  "best_epoch": 13,
+  "test_accuracy": 0.9404761904761905,
+  "test_f1_macro": 0.9403726708074533,
+  "inference_ms_mean": 0.3170193929127847,
+  "trained_at": "2026-12-13T08:29:16.210683+00:00",
+  "seed": 42,
+  "hyperparameters": {
+    "hidden_dim": 64,
+    "num_layers": 1,
+    "epochs": 25,
+    "batch_size": 32,
+    "learning_rate": 0.001
+  },
+  "caveat": "Metrics describe the training dataset domain only. For the synthetic dataset they do NOT estimate real-world performance."
+}

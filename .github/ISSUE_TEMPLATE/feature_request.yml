@@ -1,0 +1,27 @@
+name: Feature request
+description: Suggest an improvement or new capability
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem / use case
+      description: What are you trying to achieve? What is missing?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+    validations:
+      required: true
+  - type: checkboxes
+    id: ethics
+    attributes:
+      label: Ethics check
+      description: |
+        HumanSense AI does not add facial recognition, identity tracking or
+        biometric databases, and anomaly labels stay neutral by policy.
+      options:
+        - label: This request is compatible with the project's privacy stance
+          required: true

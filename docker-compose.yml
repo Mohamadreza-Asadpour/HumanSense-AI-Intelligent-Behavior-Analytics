@@ -1,0 +1,64 @@
+# HumanSense AI — single-service deployment (API + dashboard).
+#
+#   docker compose up --build
+#
+# Dashboard: http://localhost:8000   API docs: http://localhost:8000/docs
+#
+# For PostgreSQL instead of SQLite, start the `db` service and set
+# HUMANSENSE_DATABASE__URL accordingly (see the commented block below).
+
+services:
+  app:
+    build: .
+    container_name: humansense-app
+    ports:
+      - "8000:8000"
+    environment:
+      HUMANSENSE_ENV: production
+      HUMANSENSE_DATABASE__URL: sqlite:///./data/humansense.db
+      # PostgreSQL variant:
+      # HUMANSENSE_DATABASE__URL: postgresql+psycopg2://humansense:change_me@db:5432/humansense
+      HUMANSENSE_SERVER__CORS_ORIGINS: '["http://localhost:8000"]'
+      HUMANSENSE_LOGGING__LEVEL: INFO
+    volumes:
+      # Persistent data: database, snapshots, logs, model weights, uploads
+      - humansense_data:/app/data
+      - humansense_snapshots:/app/snapshots
+      - humansense_logs:/app/logs
+      - humansense_weights:/app/ml/checkpoints
+    restart: unless-stopped
+    # device access for RTSP/etc is not needed; GPU users: see docs/DEPLOYMENT.md
+
+  # Optional PostgreSQL (comment-in and set HUMANSENSE_DATABASE__URL above):
+  # db:
+  #   image: postgres:16-alpine
+  #   container_name: humansense-db
+  #   environment:
+  #     POSTGRES_USER: humansense
+  #     POSTGRES_PASSWORD: change_me
+  #     POSTGRES_DB: humansense
+  #   volumes:
+  #     - humansense_pgdata:/var/lib/postgresql/data
+  #   healthcheck:
+  #     test: ["CMD-SHELL", "pg_isready -U humansense"]
+  #     interval: 10s
+  #     timeout: 5s
+  #     retries: 5
+
+  # Optional frontend dev server (hot reload, proxies to :8000):
+  # frontend:
+  #   image: node:20-slim
+  #   working_dir: /web
+  #   command: sh -c "npm install && npm run dev -- --host"
+  #   working_dir: /web
+  #   volumes:
+  #     - ./frontend:/web
+  #   ports:
+  #     - "5173:5173"
+
+volumes:
+  humansense_data:
+  humansense_snapshots:
+  humansense_logs:
+  humansense_weights:
+  # humansense_pgdata:

@@ -1,0 +1,48 @@
+name: Bug report
+description: Report a problem with HumanSense AI
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. Please remember: detection/anomaly outputs are
+        probabilistic screening signals — a missed or odd detection is usually
+        a model limitation, not a safety-critical defect.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: Include the exact command and configuration used.
+    validations:
+      required: true
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      options:
+        - Video input / streams
+        - Detection / tracking
+        - Pose estimation
+        - Activity recognition
+        - Fall detection
+        - Anomaly detection
+        - Crowd analytics
+        - Backend API
+        - Frontend dashboard
+        - ML training
+        - Docker / deployment
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      placeholder: "OS, Python version, CPU/GPU, install method"
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant logs
+      render: shell
